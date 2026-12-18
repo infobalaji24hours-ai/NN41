@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPVC Cutting Calculator — Multi Company</title>
+<style>
+:root{--ink:#14212b;--mute:#5d6b76;--line:#d5dbe0;--bg:#eef1f4;--card:#fff;--acc:#0f5c5c;--acc2:#0b4545;--amber:#b45309;--soft:#e4f0ef;--red:#b42318}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--acc);color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header h1{font-size:18px;font-weight:600}
+header small{opacity:.75;display:block;font-size:12px;margin-top:2px}
+.co{display:flex;gap:8px;align-items:center}
+.co label{font-size:12px;opacity:.8}
+.co select{padding:7px 10px;border-radius:6px;border:0;font-size:14px;font-weight:600;min-width:170px}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+nav{display:flex;gap:4px;background:#fff;padding:4px;border-radius:8px;margin-bottom:16px;flex-wrap:wrap;box-shadow:0 1px 2px #0001}
+nav button{flex:1;min-width:130px;padding:10px 8px;border:0;background:none;border-radius:6px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+nav button.on{background:var(--acc);color:#fff}
+nav button:hover:not(.on){background:var(--bg)}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border-radius:8px;box-shadow:0 1px 2px #0001;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:13px;padding:11px 16px;background:#f7f9fa;border-bottom:1px solid var(--line);color:var(--acc2)}
+.body{padding:16px}
+.diag{display:flex;justify-content:center;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.f label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:8px 9px;border:1px solid #c3ccd3;border-radius:6px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid #0f5c5c55;border-color:var(--acc)}
+.btn{padding:9px 16px;border:0;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;background:var(--acc);color:#fff}
+.btn:hover{background:var(--acc2)}
+.btn.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.red{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.info{background:var(--soft);color:var(--acc2);padding:9px 12px;border-radius:6px;margin:14px 0 10px;font-family:Consolas,monospace;font-size:12.5px}
+.warn{background:#fff4e5;color:#8a4b00;padding:10px 12px;border-radius:6px;margin-top:12px}
+.sec{margin-top:12px}
+.sec h3{font-size:12px;background:#f1f4f6;border:1px solid var(--line);border-bottom:0;padding:7px 12px;border-radius:6px 6px 0 0;color:var(--mute)}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);font-size:13px}
+th{background:#f7f9fa;text-align:left;padding:7px 10px;font-size:11.5px;color:var(--mute);border-bottom:1px solid var(--line)}
+td{padding:7px 10px;border-bottom:1px solid #edf0f2;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.code{font-family:Consolas,monospace;font-size:11.5px;background:var(--soft);color:var(--acc2);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.val{font-family:Consolas,monospace;font-weight:700;font-size:14px;color:var(--amber)}
+.fx{font-family:Consolas,monospace;font-size:11px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.setup table input{padding:5px 6px;font-size:13px}
+.setup td{padding:4px 5px}
+.setup th{padding:6px 5px}
+.grp{margin-top:18px}
+.grp h3{font-size:13px;margin-bottom:6px;color:var(--acc2)}
+.hint{font-size:12px;color:var(--mute);margin:3px 0 8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:.95}
+.pr{display:none}
+.cobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:16px;box-shadow:0 1px 2px #0001}
+.cobar b{font-size:13px;color:var(--mute);margin-right:4px}
+.chip{padding:9px 18px;border-radius:22px;border:2px solid var(--acc);background:#fff;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip.on{background:var(--acc);color:#fff}
+.chip.add{border-style:dashed;border-color:#8a99a3;color:var(--mute);font-weight:600}
+.ref{background:#fffaf0;border:1px dashed #e0b66a}
+.ref td{padding:5px 8px}
+.ro{font-family:Consolas,monospace}
+@media print{
+ body{background:#fff}header .co,.cobar,nav,.btn,.f,.diag{display:none!important}
+ header{background:none;color:#000;padding:0 0 8px}
+ .panel{display:none!important}.panel.on{display:block!important}
+ .card{box-shadow:none;border:1px solid #ccc}
+ .pr{display:block;margin-bottom:6px;font-size:13px}
+}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;padding:10px 12px;border-radius:8px;margin-bottom:12px;box-shadow:0 1px 2px #0001}
+.chips b{font-size:12px;color:var(--mute);margin-right:4px}
+.chip{padding:8px 16px;border-radius:20px;border:2px solid var(--acc);background:#fff;color:var(--acc);font-weight:700;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff}
+.chip.add{border-style:dashed;border-color:var(--mute);color:var(--mute)}
+.fbox{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px 16px;margin-top:16px}
+.fbox h4{font-size:11px;color:var(--amber);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px}
+.fline{font-family:Consolas,monospace;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.fline span{color:var(--acc);font-weight:700}
+@media print{.chips,.fbox{border:1px solid #ccc}.chips{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>UPVC Cutting Size Calculator<small id="subt"></small></h1></div>
+</header>
+
+<main>
+<div class="chips" id="chips"></div>
+<nav id="nav">
+  <button class="on" onclick="tab('cas')">Casement<br><small>Single Sash</small></button>
+  <button onclick="tab('fr')">French Window<br><small>Double Sash</small></button>
+  <button onclick="tab('up')">Upper Fix + Casement<br><small>Mullion</small></button>
+  <button onclick="tab('sl')">Sliding<br><small>2 / 3 Track</small></button>
+  <button onclick="tab('fu')">French + Upper Fix</button>
+  <button onclick="tab('fx')">Fix Window<br><small>Sirf Frame + Glass</small></button>
+  <button onclick="tab('setup')">⚙ Company Setup<br><small>Profile / Formula</small></button>
+</nav>
+
+<div class="cobar" id="coBar"></div>
+
+<!-- CASEMENT -->
+<section class="panel on" id="p_cas"><div class="card"><h2>Casement Window — Single Sash</h2><div class="body">
+  <div class="diag"><svg width="130" height="130" viewBox="0 0 130 130"><rect x="4" y="4" width="122" height="122" fill="#f1f4f6" stroke="#5d6b76" stroke-width="2"/><rect x="16" y="16" width="98" height="98" fill="#fff" stroke="#5d6b76"/><path d="M16 16 L114 65 L16 114" fill="none" stroke="#5d6b76"/></svg></div>
+  <div class="grid">
+    <div class="f"><label>Window Width (mm)</label><input type="number" id="cas_w" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Window Height (mm)</label><input type="number" id="cas_h" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Frame Profile</label><select id="cas_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Sash Profile</label><select id="cas_sa" onchange="calc()"></select></div>
+    <div class="f"><label>Beading Profile</label><select id="cas_bd" onchange="calc()"></select></div>
+  </div>
+  <div id="cas_out"></div>
+</div></div></section>
+
+<!-- FRENCH -->
+<section class="panel" id="p_fr"><div class="card"><h2>French Window — Double Sash</h2><div class="body">
+  <div class="diag"><svg width="150" height="130" viewBox="0 0 150 130"><rect x="4" y="4" width="142" height="122" fill="#f1f4f6" stroke="#5d6b76" stroke-width="2"/><rect x="14" y="14" width="59" height="102" fill="#fff" stroke="#5d6b76"/><rect x="77" y="14" width="59" height="102" fill="#fff" stroke="#5d6b76"/><path d="M14 14 L73 65 L14 116 M136 14 L77 65 L136 116" fill="none" stroke="#5d6b76"/></svg></div>
+  <div class="grid">
+    <div class="f"><label>Window Width (mm)</label><input type="number" id="fr_w" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Window Height (mm)</label><input type="number" id="fr_h" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Frame Profile</label><select id="fr_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Sash Profile</label><select id="fr_sa" onchange="calc()"></select></div>
+    <div class="f"><label>Fly Mullion (beech ki patti)</label><select id="fr_fly" onchange="calc()"><option value="1">Haan — jodo</option><option value="0">Nahi</option></select></div>
+    <div class="f"><label>Beading Profile</label><select id="fr_bd" onchange="calc()"></select></div>
+  </div>
+  <div id="fr_out"></div>
+</div></div></section>
+
+<!-- UPPER FIX -->
+<section class="panel" id="p_up"><div class="card"><h2>Upper Fix + Lower Openable Casement</h2><div class="body">
+  <div class="diag"><svg width="110" height="150" viewBox="0 0 110 150"><rect x="4" y="4" width="102" height="142" fill="#f1f4f6" stroke="#5d6b76" stroke-width="2"/><rect x="14" y="14" width="82" height="36" fill="#e4f0ef" stroke="#0f5c5c"/><text x="55" y="37" text-anchor="middle" font-size="11" fill="#0b4545">FIX</text><rect x="14" y="60" width="82" height="76" fill="#fff" stroke="#5d6b76"/><path d="M14 60 L96 98 L14 136" fill="none" stroke="#5d6b76"/><rect x="14" y="51" width="82" height="8" fill="#b45309"/></svg></div>
+  <div class="grid">
+    <div class="f"><label>Total Width (mm)</label><input type="number" id="up_w" value="1000" oninput="calc()"></div>
+    <div class="f"><label>Total Height (mm)</label><input type="number" id="up_h" value="1200" oninput="calc()"></div>
+    <div class="f"><label>Upper Fix Height (mm)</label><input type="number" id="up_fix" value="300" oninput="calc()"></div>
+    <div class="f"><label>Upper Fix Glass Height (mm) — optional</label><input type="number" id="up_tg" placeholder="bharoge to Fix Height isse nikalegi" oninput="calc()"></div>
+    <div class="f"><label>Frame Profile</label><select id="up_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Sash Profile</label><select id="up_sa" onchange="calc()"></select></div>
+    <div class="f"><label>Mullion Profile</label><select id="up_mu" onchange="calc()"></select></div>
+    <div class="f"><label>Beading Profile</label><select id="up_bd" onchange="calc()"></select></div>
+  </div>
+  <div id="up_out"></div>
+</div></div></section>
+
+<!-- SLIDING -->
+<section class="panel" id="p_sl"><div class="card"><h2>Sliding Window — 2 Sash</h2><div class="body">
+  <div class="diag"><svg width="160" height="110" viewBox="0 0 160 110"><rect x="4" y="4" width="152" height="102" fill="#f1f4f6" stroke="#5d6b76" stroke-width="2"/><rect x="12" y="12" width="76" height="86" fill="#fff" stroke="#5d6b76"/><rect x="72" y="12" width="76" height="86" fill="#fff" stroke="#0f5c5c" stroke-width="1.5"/><text x="50" y="60" text-anchor="middle" font-size="12" fill="#5d6b76">S1</text><text x="112" y="60" text-anchor="middle" font-size="12" fill="#0b4545">S2</text></svg></div>
+  <div class="grid">
+    <div class="f"><label>Window Width (mm)</label><input type="number" id="sl_w" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Window Height (mm)</label><input type="number" id="sl_h" value="1500" oninput="calc()"></div>
+    <div class="f"><label>Track Frame</label><select id="sl_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Sash Profile</label><select id="sl_sa" onchange="calc()"></select></div>
+    <div class="f"><label>Beading Profile</label><select id="sl_bd" onchange="calc()"></select></div>
+  </div>
+  <div id="sl_out"></div>
+</div></div></section>
+
+<!-- FRENCH UPPER FIX -->
+<section class="panel" id="p_fu"><div class="card"><h2>French (2 Sash) + Upper Fix</h2><div class="body">
+  <div class="grid">
+    <div class="f"><label>Total Width (mm)</label><input type="number" id="fu_w" value="1000" oninput="calc()"></div>
+    <div class="f"><label>Total Height (mm)</label><input type="number" id="fu_h" value="1200" oninput="calc()"></div>
+    <div class="f"><label>Upper Fix Height (mm)</label><input type="number" id="fu_fix" value="300" oninput="calc()"></div>
+    <div class="f"><label>Upper Fix Glass Height (mm) — optional</label><input type="number" id="fu_tg" placeholder="bharoge to Fix Height isse nikalegi" oninput="calc()"></div>
+    <div class="f"><label>Frame Profile</label><select id="fu_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Sash Profile</label><select id="fu_sa" onchange="calc()"></select></div>
+    <div class="f"><label>Mullion Profile (Z)</label><select id="fu_mu" onchange="calc()"></select></div>
+    <div class="f"><label>Beading Profile</label><select id="fu_bd" onchange="calc()"></select></div>
+    <div class="f"><label>Fly Mullion (beech ki patti)</label><select id="fu_fly" onchange="calc()"><option value="1">Haan — jodo</option><option value="0">Nahi</option></select></div>
+  </div>
+  <div id="fu_out"></div>
+</div></div></section>
+
+<!-- FIX -->
+<section class="panel" id="p_fx"><div class="card"><h2>Fix Window — Sirf Frame + Glass</h2><div class="body">
+  <div class="diag"><svg width="120" height="120" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" fill="#f1f4f6" stroke="#5d6b76" stroke-width="2"/><rect x="16" y="16" width="88" height="88" fill="#e4f0ef" stroke="#0f5c5c"/><text x="60" y="64" text-anchor="middle" font-size="13" fill="#0b4545">FIX</text></svg></div>
+  <div class="grid">
+    <div class="f"><label>Window Width (mm)</label><input type="number" id="fx_w" value="1200" oninput="calc()"></div>
+    <div class="f"><label>Window Height (mm)</label><input type="number" id="fx_h" value="1200" oninput="calc()"></div>
+    <div class="f"><label>Frame Profile</label><select id="fx_fr" onchange="calc()"></select></div>
+    <div class="f"><label>Beading Profile</label><select id="fx_bd" onchange="calc()"></select></div>
+  </div>
+  <div id="fx_out"></div>
+</div></div></section>
+
+<!-- SETUP -->
+<section class="panel setup" id="p_setup">
+  <div class="card"><h2>1) Kaunsi company ki detail edit karni hai?</h2><div class="body">
+    <div class="row" id="edBar" style="margin-bottom:14px"></div>
+    <div class="row">
+      <div class="f" style="flex:1;min-width:200px"><label>Company ka naam (edit)</label><input id="coName" oninput="renameCo(this.value)"></div>
+      <button class="btn red sm" style="margin-top:18px" onclick="delCo()">Is Company ko Delete karo</button>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="row">
+      <div class="f" style="flex:1;min-width:200px"><label>Nayi Company ka naam</label><input id="newName" placeholder="jaise: Fenesta, Veka, Deceuninck..."></div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:18px;font-size:13px"><input type="checkbox" id="newCopy" style="width:auto"> Edit ho rahi company se copy karke shuru karo</label>
+      <button class="btn" style="margin-top:18px" onclick="addCo()">+ Company Jodo</button>
+    </div>
+    <div class="hint">Company jodte hi wo edit mode me khul jaati hai. Neeche uski profile details bharo. Purani company ki profile "Reference" me dekh sakte ho.</div>
+  </div></div>
+
+  <div class="card"><h2>2) Formula Constants (mm)</h2><div class="body">
+    <div class="hint">Ye number har company ke liye alag ho sakte hain. Duron ke register ke hisaab se bhare hain.</div>
+    <div class="grid" id="constGrid"></div>
+  </div></div>
+
+  <div class="card"><h2>3) Profile Details</h2><div class="body">
+    <div class="hint"><b>Bead Side H</b> = beading wali side ki height, <b>Non-Bead Side H</b> = bina beading wali side. Sliding sash ki depth = Non-Bead Side H maani jaati hai.<br><b>RI Cut −</b> = profile ki cutting length me se kitna ghatana hai (RI length = Profile cut − ye number). <b>Profile kg / meter</b> aur <b>RI kg / meter</b> me 1 meter ka weight daalo (jaise 1.25); phir cutting list me total meter aur kg apne aap dikhega. Duron ke PDF se bhara hai; doosri company ke liye apne hisaab se badlo.</div>
+    <div id="profGrid"></div>
+  </div></div>
+
+  <div class="card ref"><h2>Reference — dusri company ki profile dekho (sirf dekhne ke liye)</h2><div class="body">
+    <div class="f" style="max-width:300px;margin-bottom:10px"><label>Kiski profile dekhni hai?</label><select id="refSel" onchange="refId=this.value;renderRef()"></select></div>
+    <div id="refOut"></div>
+  </div></div>
+
+  <div class="card"><h2>Dusri Company ki Profile Dekho (sirf reference)</h2><div class="body">
+    <div class="hint">Yahan koi bhi purani company chuno aur uski profile detail dekh lo. "Copy" dabane se wo profile upar active company me jud jaayegi.</div>
+    <div class="f" style="max-width:280px"><label>Reference Company</label><select id="refSel" onchange="renderRef()"></select></div>
+    <div id="refView"></div>
+  </div></div>
+
+  <div class="card"><h2>Backup</h2><div class="body row">
+    <button class="btn alt" onclick="exportData()">⬇ Saari Companies ka Backup (JSON)</button>
+    <button class="btn alt" onclick="$('imp').click()">⬆ Backup Restore karo</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this.files[0])">
+    <button class="btn red" onclick="resetDuron()">Duron ko default par wapas</button>
+  </div></div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='upvc_calc_multi_v2';
+const TYPES={
+ cframe:'Casement Frame',csash:'Casement Sash (Window / Door)',mullion:'Mullion',
+ sframe:'Sliding Frame (Track)',ssash:'Sliding Sash',bead:'Beading (iski RI nahi hoti — sirf Profile weight me gini jaati hai)'};
+const CONSTS=[
+ ['frameAdd','Frame cutting = Opening +',6],
+ ['cOverlap','Casement sash overlap (+)',16],
+ ['beadGap','Beading gap (−)',6],
+ ['glassGap','Glass = Beading − ',4],
+ ['sOverlap','Sliding sash overlap (+)',16],
+ ['sHAdd','Sliding sash height (+)',18],
+ ['sWAdd','Sliding sash width extra (+)',4],
+ ['zOff','Z mullion = Frame W − 2×(Frame depth − X), X =',36],
+ ['flyDed','French Fly Mullion = Frame H − ',70],
+ ['flyRd','Fly Mullion RI = Fly cut − ',110],
+ ['flyDedUp','French + Upper Fix: Fly Mullion = Lower Frame H − (ANDAZA, check karo)',48]];
+function rdAuto(t,code,n){return t==='bead'?0:t==='cframe'?2*n-40:(t==='csash'||t==='ssash')?2*n-4:t==='sframe'?100:/11|Z/i.test(code)?68:10}
+
+function duron(){
+ const c={};CONSTS.forEach(x=>c[x[0]]=x[2]);
+ const p=(t,code,name,b,n)=>({t,code,name,b,n,rd:rdAuto(t,code,n),kg:0,rkg:0});
+ return {id:'duron',name:'DURON 60MM',consts:c,profiles:[
+  p('cframe','CWH60-01','Casement Frame 28mm',28,46),
+  p('cframe','CWH60-02','Casement Frame',40,58),
+  p('csash','CWH60-03','Outward Window Sash',60,78),
+  p('csash','CWH60-04','Inward Window Sash',53,71),
+  p('csash','CWH60-06','Outward Door Sash',85,104),
+  p('csash','CWH60-07','Inward Door Sash',86,104),
+  p('mullion','CWH60-05','Casement Mullion',18,72),
+  p('mullion','CWH60-11','Z Mullion',18,72),
+  p('sframe','SWH60-01','Two Track Frame',52,62),
+  p('sframe','SWH60-02','Three Track Frame',52,112),
+  p('ssash','SWH60-03','Sliding Sash 57mm',41,57),
+  p('ssash','SWH60-04','Sliding Super Sash 66mm',50,66),
+  p('ssash','SWH60-05','Sliding Door Sash 75mm',59,75),
+  p('ssash','SWH60-06','Sliding Mega Sash 88mm',72,88),
+  p('bead','CWH60-08','Sash Beading 35.5mm (Casement)',0,0),
+  p('bead','SWH60-12','Sash Beading 25.2mm (Sliding)',0,0)]};
+}
+
+let S;
+function load(){
+ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+ if(!S||!S.companies||!S.companies.length) S={active:'duron',companies:[duron()]};
+ S.companies.forEach(co=>{CONSTS.forEach(x=>{if(co.consts[x[0]]==null)co.consts[x[0]]=x[2]});co.profiles.forEach(p=>{if(p.rd==null)p.rd=rdAuto(p.t,p.code,p.n);if(p.kg==null)p.kg=0;if(p.rkg==null)p.rkg=0;if(co.id==='duron'&&p.code==='CWH60-11'&&p.b===0)p.b=18})});
+ if(S.ri==null)S.ri=true;
+ S.companies.forEach(co=>{if(co.id==='duron'&&!co.profiles.some(p=>p.t==='bead'))co.profiles.push({t:'bead',code:'CWH60-08',name:'Sash Beading 35.5mm (Casement)',b:0,n:0,rd:0,kg:0,rkg:0},{t:'bead',code:'SWH60-12',name:'Sash Beading 25.2mm (Sliding)',b:0,n:0,rd:0,kg:0,rkg:0})});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Save nahi hua — browser storage band hai')}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1600)}
+const cur=()=>S.companies.find(c=>c.id===S.active)||S.companies[0];
+const P=i=>cur().profiles[+i];
+const PB=id=>{const v=$(id).value;return v===''?null:P(v)};
+const bdRow=(id,mm)=>{const b=PB(id);return b?[{n:'Sash Beading',c:b.code,mm,kg:b.kg}]:[]};
+const ofType=t=>cur().profiles.map((p,i)=>({p,i})).filter(x=>x.p.t===t);
+
+function tab(id){
+ const ids=['cas','fr','up','sl','fu','fx','setup'];
+ document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',ids[i]===id));
+ ids.forEach(x=>$('p_'+x).classList.toggle('on',x===id));
+ $('coBar').style.display=id==='setup'?'none':'flex';
+ if(id==='setup')renderSetup(); else calc();
+}
+
+/* ---------- company handling ---------- */
+let editId=null,refId=null;
+const ed=()=>S.companies.find(c=>c.id===editId)||cur();
+const listOf=(co,t)=>co.profiles.map((p,i)=>({p,i})).filter(x=>x.p.t===t);
+
+function fillCompanies(){
+ $('chips').innerHTML='<b>Company:</b>'+S.companies.map(c=>`<button class="chip ${c.id===S.active?'on':''}" onclick="setActive('${c.id}')">${esc(c.name)}</button>`).join('')+'<button class="chip add" onclick="newCoStart()">+ Nayi Company</button>';
+ $('coBar').innerHTML='<label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" style="width:auto" '+(S.ri?'checked':'')+' onchange="S.ri=this.checked;save();calc()"> RI (Reinforcement) cutting dikhao</label>';
+ $('subt').textContent=cur().name+' | Casement + Sliding';
+}
+function newCoStart(){tab('setup');setTimeout(()=>{$('newName').scrollIntoView({block:'center'});$('newName').focus()},50)}
+function setActive(id){S.active=id;save();fillCompanies();fillSelects();calc()}
+function goNew(){tab('setup');setTimeout(()=>$('newName').focus(),50)}
+function setEdit(id){editId=id;renderSetup()}
+function drawEdBar(){
+ $('edBar').innerHTML=S.companies.map(c=>`<button class="chip ${c.id===editId?'on':''}" onclick="setEdit('${c.id}')">${esc(c.name)}</button>`).join('');
+}
+function addCo(){
+ const name=$('newName').value.trim();
+ if(!name){toast('Pehle company ka naam likho');return}
+ let co;
+ if($('newCopy').checked){co=JSON.parse(JSON.stringify(ed()))}
+ else{co={consts:{},profiles:[]};CONSTS.forEach(x=>co.consts[x[0]]=x[2])}
+ co.id='c'+Date.now();co.name=name;
+ S.companies.push(co);editId=co.id;save();
+ $('newName').value='';fillCompanies();renderSetup();toast('Company add ho gayi — ab niche profile bharo');
+}
+function renameCo(v){ed().name=v||'(naam nahi)';save();fillCompanies();drawEdBar()}
+function delCo(){
+ if(S.companies.length<2){toast('Kam se kam ek company rehni chahiye');return}
+ if(!confirm(ed().name+' ko delete karna hai?'))return;
+ const id=ed().id;
+ S.companies=S.companies.filter(c=>c.id!==id);
+ if(S.active===id)S.active=S.companies[0].id;
+ editId=S.active;save();fillCompanies();fillSelects();renderSetup();
+}
+function resetDuron(){
+ if(!confirm('Duron ki profile aur constants default par wapas jayenge. Ok?'))return;
+ const d=duron();const i=S.companies.findIndex(c=>c.id==='duron');
+ if(i>=0)S.companies[i]=d;else S.companies.unshift(d);
+ editId='duron';save();fillCompanies();fillSelects();renderSetup();toast('Duron reset ho gaya');
+}
+function exportData(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+ a.download='upvc_companies_backup.json';a.click();
+}
+function importData(f){
+ if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.companies||!d.companies.length)throw 0;S=d;if(!S.active)S.active=S.companies[0].id;editId=null;save();fillCompanies();fillSelects();renderSetup();toast('Backup restore ho gaya')}catch(e){toast('File sahi nahi hai')}};
+ r.readAsText(f);
+}
+
+/* ---------- setup screen ---------- */
+function renderSetup(){
+ if(!S.companies.some(c=>c.id===editId))editId=S.active;
+ const co=ed();drawEdBar();$('coName').value=co.name;
+ $('constGrid').innerHTML=CONSTS.map(([k,l])=>`<div class="f"><label>${l}</label><input type="number" value="${co.consts[k]}" onchange="setConst('${k}',this.value)"></div>`).join('');
+ let h='';
+ Object.keys(TYPES).forEach(t=>{
+  h+=`<div class="grp"><h3>${TYPES[t]}</h3><div class="scroll"><table><thead><tr><th style="width:130px">Code</th><th>Naam</th><th style="width:100px">Bead Side H</th><th style="width:110px">Non-Bead Side H</th><th style="width:100px">RI Cut −</th><th style="width:110px">Profile kg / meter</th><th style="width:110px">RI kg / meter</th><th style="width:40px"></th></tr></thead><tbody>`;
+  const list=listOf(co,t);
+  if(!list.length)h+=`<tr><td colspan="8" style="color:var(--mute)">Abhi koi profile nahi — neeche "+ Profile Jodo" dabao</td></tr>`;
+  list.forEach(({p,i})=>{
+   h+=`<tr><td><input value="${esc(p.code)}" onchange="setP(${i},'code',this.value)"></td>
+   <td><input value="${esc(p.name)}" onchange="setP(${i},'name',this.value)"></td>
+   <td><input type="number" value="${p.b}" onchange="setP(${i},'b',this.value)"></td>
+   <td><input type="number" value="${p.n}" onchange="setP(${i},'n',this.value)"></td>
+   <td><input type="number" value="${p.rd}" onchange="setP(${i},'rd',this.value)"></td>
+   <td><input type="number" step="0.001" value="${p.kg}" onchange="setP(${i},'kg',this.value)"></td>
+   <td><input type="number" step="0.001" value="${p.rkg}" onchange="setP(${i},'rkg',this.value)"></td>
+   <td><button class="btn red sm" onclick="delP(${i})">✕</button></td></tr>`;
+  });
+  h+=`</tbody></table></div><button class="btn alt sm" style="margin-top:6px" onclick="addP('${t}')">+ Profile Jodo</button></div>`;
+ });
+ $('profGrid').innerHTML=h;
+ const others=S.companies.filter(c=>c.id!==editId);
+ if(!others.some(c=>c.id===refId))refId=others.length?others[0].id:null;
+ $('refSel').innerHTML=others.map(c=>`<option value="${c.id}" ${c.id===refId?'selected':''}>${esc(c.name)}</option>`).join('');
+ renderRef();
+}
+function renderRef(){
+ const rc=S.companies.find(c=>c.id===refId);
+ if(!rc){$('refOut').innerHTML='<div class="hint">Dikhane ke liye dusri company nahi hai.</div>';return}
+ let h='<div class="hint">Constants: '+CONSTS.map(([k,l])=>`${l} <b>${rc.consts[k]}</b>`).join(' &nbsp;|&nbsp; ')+'</div>';
+ Object.keys(TYPES).forEach(t=>{
+  const list=listOf(rc,t);if(!list.length)return;
+  h+=`<div class="grp" style="margin-top:12px"><h3>${TYPES[t]}</h3><div class="scroll"><table><thead><tr><th>Code</th><th>Naam</th><th>Bead H</th><th>Non-Bead H</th><th>RI Cut −</th><th>Profile kg/m</th><th>RI kg/m</th><th></th></tr></thead><tbody>`;
+  list.forEach(({p,i})=>{h+=`<tr><td class="ro">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="ro">${p.b}</td><td class="ro">${p.n}</td><td class="ro">${p.rd}</td><td class="ro">${p.kg}</td><td class="ro">${p.rkg}</td><td><button class="btn alt sm" onclick="copyP(${i})">→ Copy</button></td></tr>`});
+  h+='</tbody></table></div></div>';
+ });
+ $('refOut').innerHTML=h;
+}
+function copyP(i){
+ const rc=S.companies.find(c=>c.id===refId);
+ ed().profiles.push(JSON.parse(JSON.stringify(rc.profiles[i])));
+ save();renderSetup();fillSelects();toast('Profile copy ho gayi — ab numbers badal lo');
+}
+function setConst(k,v){ed().consts[k]=parseFloat(v)||0;save();calc();toast('Saved')}
+function setP(i,k,v){const p=ed().profiles[i];p[k]=(k==='b'||k==='n'||k==='rd'||k==='kg'||k==='rkg')?(parseFloat(v)||0):v;save();fillSelects();renderRef();toast('Saved')}
+function addP(t){ed().profiles.push({t,code:'NEW-01',name:'Naya Profile',b:0,n:0,rd:0,kg:0,rkg:0});save();renderSetup();fillSelects()}
+function delP(i){ed().profiles.splice(i,1);save();renderSetup();fillSelects()}
+
+/* ---------- selects ---------- */
+const SEL={cas_fr:'cframe',cas_sa:'csash',fr_fr:'cframe',fr_sa:'csash',up_fr:'cframe',up_sa:'csash',up_mu:'mullion',sl_fr:'sframe',sl_sa:'ssash',cas_bd:'bead',fr_bd:'bead',up_bd:'bead',sl_bd:'bead',fu_fr:'cframe',fu_sa:'csash',fu_mu:'mullion',fu_bd:'bead',fx_fr:'cframe',fx_bd:'bead'};
+function fillSelects(){
+ Object.entries(SEL).forEach(([id,t])=>{
+  const el=$(id),old=el.value;
+  const list=ofType(t);
+  el.innerHTML=list.map(({p,i})=>`<option value="${i}">${esc(p.code)} — ${esc(p.name)}${p.t==='bead'?'':' ('+p.b+'/'+p.n+')'}</option>`).join('')||'<option value="">— profile add karo —</option>';
+  if(list.some(x=>String(x.i)===old))el.value=old;
+  else if(id==='cas_fr'||id==='fr_fr'||id==='up_fr'||id==='fu_fr'||id==='fx_fr'){const d=list.find(x=>x.p.b===40);if(d)el.value=d.i}
+  else if(id==='sl_fr'){const d=list.find(x=>/3|three/i.test(x.p.name+x.p.code));if(d)el.value=d.i}
+  else if(id.endsWith('_bd')){const d=list.find(x=>(id==='sl_bd'?/60-12/:/60-08/).test(x.p.code));if(d)el.value=d.i}
+  else if(id==='sl_sa'){const d=list.find(x=>x.p.n===66);if(d)el.value=d.i}
+ });
+}
+
+/* ---------- output helpers ---------- */
+const fmt=x=>Number.isInteger(x)?x:Math.round(x*10)/10;
+const num=id=>parseFloat($(id).value)||0;
+function tbl(title,rows){
+ let h=`<div class="sec"><h3>${title}</h3><div class="scroll"><table><thead><tr><th>Profile / Item</th><th>Code</th><th>W (mm)</th><th>H (mm)</th><th>Qty</th></tr></thead><tbody>`;
+ rows.forEach(r=>{
+  const v=x=>x==null?'<span style="color:#aab">—</span>':`<span class="val">${fmt(x)}</span>`;
+  h+=`<tr><td>${r.n}</td><td>${r.c?`<span class="code">${esc(r.c)}</span>`:''}</td><td>${v(r.w)}</td><td>${v(r.h)}</td><td style="color:var(--mute);font-size:12px">${r.q}</td></tr>`;
+ });
+ return h+'</tbody></table></div></div>';
+}
+function fbox(lines){return `<div class="fbox"><h4>Applied Formulas</h4><div class="fgrid">${lines.map(l=>`<div class="fline">${l}</div>`).join('')}</div></div>`}
+function wbox(rows){
+ const mk=(list,riMode)=>{
+  if(!list.length)return '';let tk=0,tm=0;
+  const h=list.map(r=>{const m=r.mm/1000,k=r.kg>0?m*r.kg:null;tm+=m;if(k)tk+=k;
+   const kgm=r.kg==null?'—':r.kg>0?r.kg+' kg/m':'<span style="color:#b42318">set nahi</span>';
+   const big=riMode?`<span class="val">${m.toFixed(3)}</span> m`:(k==null?'—':`<span class="val">${k.toFixed(3)}</span> kg`);
+   const small=riMode?(k==null?'':`${k.toFixed(3)} kg`):`${m.toFixed(3)} m`;
+   return `<tr><td>${r.n}</td><td>${r.c?`<span class="code">${esc(r.c)}</span>`:''}</td><td>${big}</td><td style="color:var(--mute)">${small}</td><td style="color:var(--mute)">${kgm}</td></tr>`}).join('');
+  const tot=riMode?`<b>${tm.toFixed(3)} m</b>`+(tk?` (${tk.toFixed(3)} kg)`:''):`<b>${tk.toFixed(3)} kg</b>`+` (${tm.toFixed(3)} m)`;
+  return `<div class="sec"><h3>${riMode?'RI — meter me':'Profile — kg me'}</h3><div class="scroll"><table><thead><tr><th>Item</th><th>Code</th><th>${riMode?'Total Meter':'Total Weight'}</th><th>${riMode?'Weight':'Meter'}</th><th>Per meter</th></tr></thead><tbody>${h}<tr><td colspan="5">Total: ${tot}</td></tr></tbody></table></div></div>`};
+ return `<div class="fbox"><h4>Weight / Meter</h4>`+mk(rows.filter(r=>!r.ri),false)+(S.ri?mk(rows.filter(r=>r.ri),true):'')+`</div>`;
+}
+const ri=(t,r)=>S.ri?tbl(t,r):'';
+const info=t=>`<div class="info">${t}</div>`;
+const printBtn=`<div style="margin-top:14px"><button class="btn" onclick="window.print()">🖨 Print / PDF</button></div>`;
+const head=()=>`<div class="pr"><b>${esc(cur().name)}</b> — Cutting List</div>`;
+function need(out,msg){$(out).innerHTML=`<div class="warn">${msg}</div>`}
+
+function calc(){
+ const on=document.querySelector('.panel.on').id.replace('p_','');
+ if(on==='cas')calcCas();else if(on==='fr')calcFr();else if(on==='up')calcUp();else if(on==='sl')calcSl();else if(on==='fx')calcFx();else if(on==='fu')calcFu();
+}
+
+function calcCas(){
+ const W=num('cas_w'),H=num('cas_h'),fr=P($('cas_fr').value),sa=P($('cas_sa').value),c=cur().consts;
+ if(!fr||!sa)return need('cas_out','Company Setup me casement frame aur sash profile add karo.');
+ const fW=W+c.frameAdd,fH=H+c.frameAdd;
+ const sW=fW-2*fr.b+c.cOverlap,sH=fH-2*fr.b+c.cOverlap;
+ const bW=sW-2*sa.b-c.beadGap,bH=sH-2*sa.b-c.beadGap;
+ const gW=bW-c.glassGap,gH=bH-c.glassGap;
+ $('cas_out').innerHTML=head()+info(`Opening: ${W} × ${H} mm | Frame: ${fW} × ${fH} mm | Sash: ${sW} × ${sH} mm`)+
+ tbl('Frame',[{n:'Casement Frame',c:fr.code,w:fW,h:fH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Sash',[{n:'Casement Sash',c:sa.code,w:sW,h:sH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Beading',[{n:'Sash Beading',w:bW,h:bH,q:'4 pcs (2W + 2H)'}])+
+ ri('Reinforcement (RI)',[{n:'Frame RI',c:'RI-'+fr.code,w:fW-fr.rd,h:fH-fr.rd,q:'4 pcs (2W + 2H)'},{n:'Sash RI',c:'RI-'+sa.code,w:sW-sa.rd,h:sH-sa.rd,q:'4 pcs (2W + 2H)'}])+
+ tbl('Glass',[{n:'Glass',w:gW,h:gH,q:'1 pc'}])+
+ fbox([
+  `Frame W = <span>Opening + ${c.frameAdd}</span> = ${W}+${c.frameAdd} = ${fW}`,
+  `Frame H = <span>Opening + ${c.frameAdd}</span> = ${H}+${c.frameAdd} = ${fH}`,
+  `Sash W = <span>Frame W − ${fr.b} − ${fr.b} + ${c.cOverlap}</span> = ${fW}−${fr.b}−${fr.b}+${c.cOverlap} = ${sW}`,
+  `Sash H = <span>Frame H − ${fr.b} − ${fr.b} + ${c.cOverlap}</span> = ${fH}−${fr.b}−${fr.b}+${c.cOverlap} = ${sH}`,
+  `Bead W = <span>Sash W − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sW}−${sa.b}−${sa.b}−${c.beadGap} = ${bW}`,
+  `Bead H = <span>Sash H − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sH}−${sa.b}−${sa.b}−${c.beadGap} = ${bH}`,
+  `Glass W = <span>Bead W − ${c.glassGap}</span> = ${bW}−${c.glassGap} = ${gW}`,
+  `Glass H = <span>Bead H − ${c.glassGap}</span> = ${bH}−${c.glassGap} = ${gH}`,
+  ...(S.ri?[`Frame RI = <span>Frame cut − ${fr.rd}</span> → W ${fW}−${fr.rd} = ${fW-fr.rd} | H ${fH}−${fr.rd} = ${fH-fr.rd}`,`Sash RI = <span>Sash cut − ${sa.rd}</span> → W ${sW}−${sa.rd} = ${sW-sa.rd} | H ${sH}−${sa.rd} = ${sH-sa.rd}`]:[])])+wbox([{n:'Frame',c:fr.code,mm:2*fW+2*fH,kg:fr.kg},{n:'Sash',c:sa.code,mm:2*sW+2*sH,kg:sa.kg},...bdRow('cas_bd',2*bW+2*bH),{ri:1,n:'Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(fH-fr.rd),kg:fr.rkg},{ri:1,n:'Sash RI',c:'RI-'+sa.code,mm:2*(sW-sa.rd)+2*(sH-sa.rd),kg:sa.rkg}])+printBtn;
+}
+
+function calcFr(){
+ const W=num('fr_w'),H=num('fr_h'),fr=P($('fr_fr').value),sa=P($('fr_sa').value),c=cur().consts;
+ if(!fr||!sa)return need('fr_out','Company Setup me casement frame aur sash profile add karo.');
+ const fW=W+c.frameAdd,fH=H+c.frameAdd;
+ const sW=(fW-2*fr.b+c.cOverlap)/2,sH=fH-2*fr.b+c.cOverlap;
+ const fly=$('fr_fly').value==='1',flyL=fH-c.flyDed;
+ const bW=sW-2*sa.b-c.beadGap,bH=sH-2*sa.b-c.beadGap;
+ const gW=bW-c.glassGap,gH=bH-c.glassGap;
+ $('fr_out').innerHTML=head()+info(`Opening: ${W} × ${H} mm | Frame: ${fW} × ${fH} mm | Har Sash: ${fmt(sW)} × ${sH} mm`)+
+ tbl('Frame',[{n:'Casement Frame',c:fr.code,w:fW,h:fH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Sash (2 sash)',[{n:'Casement Sash',c:sa.code,w:sW,h:sH,q:'8 pcs (4W + 4H)'}])+
+ tbl('Beading',[{n:'Sash Beading',w:bW,h:bH,q:'8 pcs (4W + 4H)'}])+
+ (fly?tbl('Fly Mullion',[{n:'Fly Mullion',c:'CWH60-12',h:flyL,q:'1 pc (90° / 90°)'}]):'')+
+ ri('Reinforcement (RI)',[{n:'Frame RI',c:'RI-'+fr.code,w:fW-fr.rd,h:fH-fr.rd,q:'4 pcs (2W + 2H)'},{n:'Sash RI',c:'RI-'+sa.code,w:sW-sa.rd,h:sH-sa.rd,q:'8 pcs (4W + 4H)'},...(fly?[{n:'Fly Mullion RI',c:'RI-CWH60-12',h:flyL-c.flyRd,q:'1 pc'}]:[])])+
+ tbl('Glass',[{n:'Glass',w:gW,h:gH,q:'2 pcs'}])+
+ fbox([
+  `Frame W = <span>Opening + ${c.frameAdd}</span> = ${W}+${c.frameAdd} = ${fW}`,
+  `Frame H = <span>Opening + ${c.frameAdd}</span> = ${H}+${c.frameAdd} = ${fH}`,
+  `Sash W = <span>(Frame W − ${fr.b} − ${fr.b} + ${c.cOverlap}) ÷ 2</span> = (${fW}−${fr.b}−${fr.b}+${c.cOverlap})÷2 = ${fmt(sW)}`,
+  `Sash H = <span>Frame H − ${fr.b} − ${fr.b} + ${c.cOverlap}</span> = ${fH}−${fr.b}−${fr.b}+${c.cOverlap} = ${sH}`,
+  `Bead W = <span>Sash W − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${fmt(sW)}−${sa.b}−${sa.b}−${c.beadGap} = ${fmt(bW)}`,
+  `Bead H = <span>Sash H − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sH}−${sa.b}−${sa.b}−${c.beadGap} = ${bH}`,
+  `Glass W = <span>Bead W − ${c.glassGap}</span> = ${fmt(bW)}−${c.glassGap} = ${fmt(gW)}`,
+  `Glass H = <span>Bead H − ${c.glassGap}</span> = ${bH}−${c.glassGap} = ${gH}`,
+  ...(fly?[`Fly Mullion = <span>Frame H − ${c.flyDed}</span> = ${fH}−${c.flyDed} = ${flyL}`]:[]),
+  ...(S.ri?[`Frame RI = <span>Frame cut − ${fr.rd}</span> → W ${fW-fr.rd} | H ${fH-fr.rd}`,`Sash RI = <span>Sash cut − ${sa.rd}</span> → W ${fmt(sW-sa.rd)} | H ${sH-sa.rd}`,...(fly?[`Fly Mullion RI = <span>Fly cut − ${c.flyRd}</span> = ${flyL}−${c.flyRd} = ${flyL-c.flyRd}`]:[])]:[])])+wbox([{n:'Frame',c:fr.code,mm:2*fW+2*fH,kg:fr.kg},{n:'Sash (2 sash)',c:sa.code,mm:4*sW+4*sH,kg:sa.kg},...bdRow('fr_bd',4*bW+4*bH),...(fly?[{n:'Fly Mullion',c:'CWH60-12',mm:flyL}]:[]),{ri:1,n:'Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(fH-fr.rd),kg:fr.rkg},{ri:1,n:'Sash RI',c:'RI-'+sa.code,mm:4*(sW-sa.rd)+4*(sH-sa.rd),kg:sa.rkg},...(fly?[{ri:1,n:'Fly Mullion RI',c:'RI-CWH60-12',mm:flyL-c.flyRd}]:[])])+printBtn;
+}
+
+function calcUp(){
+ const W=num('up_w'),H=num('up_h');
+ const fr=P($('up_fr').value),sa=P($('up_sa').value),mu=P($('up_mu').value),c=cur().consts;
+ if(!fr||!sa||!mu)return need('up_out','Company Setup me casement frame, sash aur mullion profile add karo.');
+ const tg=num('up_tg'),X=tg>0?tg+c.glassGap+c.beadGap+fr.b+mu.b-c.frameAdd:num('up_fix');
+ if(X<=0||X>=H)return need('up_out','Upper fix height 0 se zyada aur total height se kam honi chahiye.');
+ const lowH=H-X;
+ const isZ=/Z|11/i.test(mu.code+mu.name),zL=W+c.frameAdd-2*(fr.n-c.zOff);
+ const fW=W+c.frameAdd,tH=X+c.frameAdd,lH=lowH+c.frameAdd;
+ const tbW=fW-2*fr.b-c.beadGap,tbH=tH-fr.b-mu.b-c.beadGap;
+ const tgW=tbW-c.glassGap,tgH=tbH-c.glassGap;
+ const sW=fW-2*fr.b+c.cOverlap,sH=lH-fr.b-mu.b+c.cOverlap;
+ const bW=sW-2*sa.b-c.beadGap,bH=sH-2*sa.b-c.beadGap;
+ const gW=bW-c.glassGap,gH=bH-c.glassGap;
+ $('up_out').innerHTML=head()+info(`Total: ${W} × ${H} mm | Upper Fix: ${X} mm${tg>0?' (Glass '+tg+' se nikala)':''} | Lower Casement: ${lowH} mm | Mullion: ${esc(mu.code)}`)+
+ tbl('Frame (ek hi frame, beech me mullion)',[
+  {n:'Frame Width (upar + neeche)',c:fr.code,w:fW,q:'2 pcs'},
+  {n:'Frame Height — Upper Fix side',c:fr.code,h:tH,q:'2 pcs'},
+  {n:'Frame Height — Lower side',c:fr.code,h:lH,q:'2 pcs'}])+
+ (isZ?tbl('Mullion',[{n:'Z Mullion',c:mu.code,w:zL,q:'1 pc (beech me, width ke barabar)'}]):'')+
+ tbl('Sash',[{n:'Bottom Casement Sash',c:sa.code,w:sW,h:sH,q:'4 pcs (2W + 2H)'}])+
+ ri('Reinforcement (RI)',[
+  {n:'Frame RI — Width',c:'RI-'+fr.code,w:fW-fr.rd,q:'2 pcs'},
+  {n:'Frame RI — Upper Fix side',c:'RI-'+fr.code,h:tH-fr.rd,q:'2 pcs'},
+  {n:'Frame RI — Lower side',c:'RI-'+fr.code,h:lH-fr.rd,q:'2 pcs'},
+  {n:'Sash RI',c:'RI-'+sa.code,w:sW-sa.rd,h:sH-sa.rd,q:'4 pcs (2W + 2H)'},
+  ...(isZ?[{n:'Z Mullion RI',c:'RI-'+mu.code,w:zL-mu.rd,q:'1 pc'}]:[])])+
+ tbl('Beading',[
+  {n:'Top Fix Beading',w:tbW,h:tbH,q:'4 pcs (2W + 2H)'},
+  {n:'Bottom Sash Beading',w:bW,h:bH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Glass',[
+  {n:'Top Fix Glass',w:tgW,h:tgH,q:'1 pc'},
+  {n:'Bottom Casement Glass',w:gW,h:gH,q:'1 pc'}])+
+ fbox([
+  ...(tg>0?[`Upper Fix H = <span>Glass H + ${c.glassGap} + ${c.beadGap} + ${fr.b} + ${mu.b} − ${c.frameAdd}</span> = ${tg}+${c.glassGap}+${c.beadGap}+${fr.b}+${mu.b}−${c.frameAdd} = ${X}`]:[]),
+  `Top Frame W = <span>Opening + ${c.frameAdd}</span> = ${W}+${c.frameAdd} = ${fW}`,
+  `Top Frame H = <span>Fix H + ${c.frameAdd}</span> = ${X}+${c.frameAdd} = ${tH}`,
+  `Top Bead W = <span>Frame W − ${fr.b} − ${fr.b} − ${c.beadGap}</span> = ${fW}−${fr.b}−${fr.b}−${c.beadGap} = ${tbW}`,
+  `Top Bead H = <span>Frame H − ${fr.b} − ${mu.b} − ${c.beadGap}</span> = ${tH}−${fr.b}−${mu.b}−${c.beadGap} = ${tbH}`,
+  `Top Glass = <span>Top Bead − ${c.glassGap}</span> = ${tgW} × ${tgH}`,
+  `Bottom Frame W = <span>Opening + ${c.frameAdd}</span> = ${fW}`,
+  `Bottom Frame H = <span>(Total H − Fix H) + ${c.frameAdd}</span> = ${lowH}+${c.frameAdd} = ${lH}`,
+  `Sash W = <span>Frame W − ${fr.b} − ${fr.b} + ${c.cOverlap}</span> = ${fW}−${fr.b}−${fr.b}+${c.cOverlap} = ${sW}`,
+  `Sash H = <span>Frame H − ${fr.b} − ${mu.b} + ${c.cOverlap}</span> = ${lH}−${fr.b}−${mu.b}+${c.cOverlap} = ${sH}`,
+  `Bead W = <span>Sash W − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sW}−${sa.b}−${sa.b}−${c.beadGap} = ${bW}`,
+  `Bead H = <span>Sash H − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sH}−${sa.b}−${sa.b}−${c.beadGap} = ${bH}`,
+  `Glass = <span>Bead − ${c.glassGap}</span> = ${gW} × ${gH}`,
+  ...(isZ?[`Z Mullion = <span>Frame W − 2×(${fr.n} − ${c.zOff})</span> = ${fW}−${2*(fr.n-c.zOff)} = ${zL}`]:[]),
+  ...(S.ri?[`Frame RI = <span>Frame cut − ${fr.rd}</span> → W ${fW-fr.rd} | Upper H ${tH-fr.rd} | Lower H ${lH-fr.rd}`,`Sash RI = <span>Sash cut − ${sa.rd}</span> → ${sW-sa.rd} × ${sH-sa.rd}`,...(isZ?[`Z Mullion RI = <span>Z cut − ${mu.rd}</span> = ${zL}−${mu.rd} = ${zL-mu.rd}`]:[])]:[])])+
+ (isZ?'':`<div class="warn">Mullion (${esc(mu.code)}) ki cutting length ka formula abhi sirf Z Mullion ke liye hai (PDF se). Is mullion ki length haath se nikalo.</div>`)+wbox([{n:'Frame',c:fr.code,mm:2*fW+2*tH+2*lH,kg:fr.kg},{n:'Sash',c:sa.code,mm:2*sW+2*sH,kg:sa.kg},...bdRow('up_bd',2*tbW+2*tbH+2*bW+2*bH),...(isZ?[{n:'Z Mullion',c:mu.code,mm:zL,kg:mu.kg}]:[]),{ri:1,n:'Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(tH-fr.rd)+2*(lH-fr.rd),kg:fr.rkg},{ri:1,n:'Sash RI',c:'RI-'+sa.code,mm:2*(sW-sa.rd)+2*(sH-sa.rd),kg:sa.rkg},...(isZ?[{ri:1,n:'Z Mullion RI',c:'RI-'+mu.code,mm:zL-mu.rd,kg:mu.rkg}]:[])])+printBtn;
+}
+
+function calcSl(){
+ const W=num('sl_w'),H=num('sl_h'),fr=P($('sl_fr').value),sa=P($('sl_sa').value),c=cur().consts;
+ if(!fr||!sa)return need('sl_out','Company Setup me sliding frame aur sash profile add karo.');
+ const fW=W+c.frameAdd,fH=H+c.frameAdd;
+ const sW=(fW-2*fr.b+c.sOverlap)/2+sa.n/2+c.sWAdd;
+ const sH=fH-2*fr.b+c.sHAdd;
+ const bW=sW-2*sa.b-c.beadGap,bH=sH-2*sa.b-c.beadGap;
+ const gW=bW-c.glassGap,gH=bH-c.glassGap;
+ $('sl_out').innerHTML=head()+info(`Opening: ${W} × ${H} mm | Frame: ${fW} × ${fH} mm | Sash: ${fmt(sW)} × ${sH} mm`)+
+ tbl('Frame',[{n:'Track Frame',c:fr.code,w:fW,h:fH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Sash (2 sash)',[{n:'Sliding Sash',c:sa.code,w:sW,h:sH,q:'8 pcs (4W + 4H)'}])+
+ tbl('Beading',[{n:'Sash Beading',w:bW,h:bH,q:'8 pcs (4W + 4H)'}])+
+ ri('Reinforcement (RI)',[{n:'Track Frame RI',c:'RI-'+fr.code,w:fW-fr.rd,h:fH-fr.rd,q:'4 pcs (2W + 2H)'},{n:'Sliding Sash RI',c:'RI-'+sa.code,w:sW-sa.rd,h:sH-sa.rd,q:'8 pcs (4W + 4H)'}])+
+ tbl('Glass',[{n:'Glass',w:gW,h:gH,q:'2 pcs'}])+
+ fbox([
+  `Frame W = <span>Opening + ${c.frameAdd}</span> = ${W}+${c.frameAdd} = ${fW}`,
+  `Frame H = <span>Opening + ${c.frameAdd}</span> = ${H}+${c.frameAdd} = ${fH}`,
+  `Sash W = <span>(Frame W − ${fr.b} − ${fr.b} + ${c.sOverlap}) ÷ 2 + (${sa.n} ÷ 2) + ${c.sWAdd}</span> = (${fW}−${fr.b}−${fr.b}+${c.sOverlap})÷2+${fmt(sa.n/2)}+${c.sWAdd} = ${fmt(sW)}`,
+  `Sash H = <span>Frame H − ${fr.b} − ${fr.b} + ${c.sHAdd}</span> = ${fH}−${fr.b}−${fr.b}+${c.sHAdd} = ${sH}`,
+  `Bead W = <span>Sash W − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${fmt(sW)}−${sa.b}−${sa.b}−${c.beadGap} = ${fmt(bW)}`,
+  `Bead H = <span>Sash H − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${sH}−${sa.b}−${sa.b}−${c.beadGap} = ${bH}`,
+  `Glass W = <span>Bead W − ${c.glassGap}</span> = ${fmt(bW)}−${c.glassGap} = ${fmt(gW)}`,
+  `Glass H = <span>Bead H − ${c.glassGap}</span> = ${bH}−${c.glassGap} = ${gH}`,
+  ...(S.ri?[`Track Frame RI = <span>Frame cut − ${fr.rd}</span> → W ${fW-fr.rd} | H ${fH-fr.rd}`,`Sliding Sash RI = <span>Sash cut − ${sa.rd}</span> → W ${fmt(sW-sa.rd)} | H ${sH-sa.rd}`]:[])])+wbox([{n:'Track Frame',c:fr.code,mm:2*fW+2*fH,kg:fr.kg},{n:'Sliding Sash',c:sa.code,mm:4*sW+4*sH,kg:sa.kg},...bdRow('sl_bd',4*bW+4*bH),{ri:1,n:'Track Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(fH-fr.rd),kg:fr.rkg},{ri:1,n:'Sliding Sash RI',c:'RI-'+sa.code,mm:4*(sW-sa.rd)+4*(sH-sa.rd),kg:sa.rkg}])+printBtn;
+}
+
+function calcFu(){
+ const W=num('fu_w'),H=num('fu_h');
+ const fr=P($('fu_fr').value),sa=P($('fu_sa').value),mu=P($('fu_mu').value),bd=PB('fu_bd'),c=cur().consts;
+ if(!fr||!sa||!mu)return need('fu_out','Company Setup me casement frame, sash aur Z mullion profile add karo.');
+ const tg=num('fu_tg'),X=tg>0?tg+c.glassGap+c.beadGap+fr.b+mu.b-c.frameAdd:num('fu_fix');
+ if(X<=0||X>=H)return need('fu_out','Upper fix height 0 se zyada aur total height se kam honi chahiye.');
+ const fly=$('fu_fly').value==='1';
+ const lowH=H-X,fW=W+c.frameAdd,tH=X+c.frameAdd,lH=lowH+c.frameAdd;
+ const isZ=/Z|11/i.test(mu.code+mu.name),zL=fW-2*(fr.n-c.zOff);
+ const tbW=fW-2*fr.b-c.beadGap,tbH=tH-fr.b-mu.b-c.beadGap,tgW=tbW-c.glassGap,tgH=tbH-c.glassGap;
+ const sW=(fW-2*fr.b+c.cOverlap)/2,sH=lH-fr.b-mu.b+c.cOverlap;
+ const bW=sW-2*sa.b-c.beadGap,bH=sH-2*sa.b-c.beadGap,gW=bW-c.glassGap,gH=bH-c.glassGap;
+ const flyL=lH-c.flyDedUp;
+ $('fu_out').innerHTML=head()+info(`Total: ${W} × ${H} mm | Upper Fix: ${X} mm${tg>0?' (Glass '+tg+' se nikala)':''} | Lower French: ${lowH} mm | Sash: ${fmt(sW)} × ${sH}`)+
+ tbl('Frame (ek hi frame, beech me mullion)',[
+  {n:'Frame Width (upar + neeche)',c:fr.code,w:fW,q:'2 pcs'},
+  {n:'Frame Height — Upper Fix side',c:fr.code,h:tH,q:'2 pcs'},
+  {n:'Frame Height — Lower side',c:fr.code,h:lH,q:'2 pcs'}])+
+ (isZ?tbl('Mullion',[{n:'Z Mullion',c:mu.code,w:zL,q:'1 pc'}]):'')+
+ (fly?tbl('Fly Mullion',[{n:'Fly Mullion (ANDAZA)',c:'CWH60-12',h:flyL,q:'1 pc (90° / 90°)'}]):'')+
+ tbl('Sash (2 sash)',[{n:'French Sash',c:sa.code,w:sW,h:sH,q:'8 pcs (4W + 4H)'}])+
+ ri('Reinforcement (RI)',[
+  {n:'Frame RI — Width',c:'RI-'+fr.code,w:fW-fr.rd,q:'2 pcs'},
+  {n:'Frame RI — Upper Fix side',c:'RI-'+fr.code,h:tH-fr.rd,q:'2 pcs'},
+  {n:'Frame RI — Lower side',c:'RI-'+fr.code,h:lH-fr.rd,q:'2 pcs'},
+  {n:'Sash RI',c:'RI-'+sa.code,w:sW-sa.rd,h:sH-sa.rd,q:'8 pcs (4W + 4H)'},
+  ...(isZ?[{n:'Z Mullion RI',c:'RI-'+mu.code,w:zL-mu.rd,q:'1 pc'}]:[]),
+  ...(fly?[{n:'Fly Mullion RI',c:'RI-CWH60-12',h:flyL-c.flyRd,q:'1 pc'}]:[])])+
+ tbl('Beading',[
+  {n:'Top Fix Beading',c:bd?bd.code:'',w:tbW,h:tbH,q:'4 pcs (2W + 2H)'},
+  {n:'French Sash Beading',c:bd?bd.code:'',w:bW,h:bH,q:'8 pcs (4W + 4H)'}])+
+ tbl('Glass',[{n:'Top Fix Glass',w:tgW,h:tgH,q:'1 pc'},{n:'French Sash Glass',w:gW,h:gH,q:'2 pcs'}])+
+ fbox([
+  ...(tg>0?[`Upper Fix H = <span>Glass H + ${c.glassGap} + ${c.beadGap} + ${fr.b} + ${mu.b} − ${c.frameAdd}</span> = ${tg}+${c.glassGap}+${c.beadGap}+${fr.b}+${mu.b}−${c.frameAdd} = ${X}`]:[]),
+  `Frame W = <span>Opening + ${c.frameAdd}</span> = ${fW} | Upper H = ${X}+${c.frameAdd} = ${tH} | Lower H = ${lowH}+${c.frameAdd} = ${lH}`,
+  `Z Mullion = <span>Frame W − 2×(${fr.n} − ${c.zOff})</span> = ${zL}`,
+  `Sash W = <span>(Frame W − ${fr.b} − ${fr.b} + ${c.cOverlap}) ÷ 2</span> = ${fmt(sW)}`,
+  `Sash H = <span>Lower Frame H − ${fr.b} − ${mu.b} + ${c.cOverlap}</span> = ${sH}`,
+  `Bead W = <span>Sash W − ${sa.b} − ${sa.b} − ${c.beadGap}</span> = ${fmt(bW)} | Bead H = ${bH}`,
+  `Glass = <span>Bead − ${c.glassGap}</span> = ${fmt(gW)} × ${gH} | Top Glass = ${tgW} × ${tgH}`,
+  ...(fly?[`Fly Mullion = <span>Lower Frame H − ${c.flyDedUp}</span> = ${lH}−${c.flyDedUp} = ${flyL} (ANDAZA)`]:[]),
+  ...(S.ri?[`Frame RI = <span>Frame cut − ${fr.rd}</span> | Sash RI = <span>Sash cut − ${sa.rd}</span> → ${fmt(sW-sa.rd)} × ${sH-sa.rd}`,...(isZ?[`Z Mullion RI = ${zL}−${mu.rd} = ${zL-mu.rd}`]:[]),...(fly?[`Fly Mullion RI = ${flyL}−${c.flyRd} = ${flyL-c.flyRd}`]:[])]:[])])+
+ (fly?`<div class="warn">Fly Mullion ki length ka formula French + Upper Fix ke liye PDF me nahi tha. Ye andaaza hai (Lower Frame H − ${c.flyDedUp}). Pehle ek nag banakar check karo; sahi number Company Setup → Constants me "flyDedUp" me badal sakte ho.</div>`:'')+
+ wbox([{n:'Frame',c:fr.code,mm:2*fW+2*tH+2*lH,kg:fr.kg},{n:'French Sash',c:sa.code,mm:4*sW+4*sH,kg:sa.kg},...(bd?[{n:'Beading',c:bd.code,mm:2*tbW+2*tbH+4*bW+4*bH,kg:bd.kg}]:[]),...(isZ?[{n:'Z Mullion',c:mu.code,mm:zL,kg:mu.kg}]:[]),...(fly?[{n:'Fly Mullion',c:'CWH60-12',mm:flyL}]:[]),
+  {ri:1,n:'Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(tH-fr.rd)+2*(lH-fr.rd),kg:fr.rkg},{ri:1,n:'Sash RI',c:'RI-'+sa.code,mm:4*(sW-sa.rd)+4*(sH-sa.rd),kg:sa.rkg},...(isZ?[{ri:1,n:'Z Mullion RI',c:'RI-'+mu.code,mm:zL-mu.rd,kg:mu.rkg}]:[]),...(fly?[{ri:1,n:'Fly Mullion RI',c:'RI-CWH60-12',mm:flyL-c.flyRd}]:[])])+printBtn;
+}
+
+function calcFx(){
+ const W=num('fx_w'),H=num('fx_h'),fr=P($('fx_fr').value),bd=PB('fx_bd'),c=cur().consts;
+ if(!fr)return need('fx_out','Company Setup me casement frame profile add karo.');
+ const fW=W+c.frameAdd,fH=H+c.frameAdd;
+ const bW=fW-2*fr.b-c.beadGap,bH=fH-2*fr.b-c.beadGap;
+ const gW=bW-c.glassGap,gH=bH-c.glassGap;
+ $('fx_out').innerHTML=head()+info(`Opening: ${W} × ${H} mm | Frame: ${fW} × ${fH} mm | Glass: ${gW} × ${gH} mm`)+
+ tbl('Frame',[{n:'Fix Frame',c:fr.code,w:fW,h:fH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Beading',[{n:'Beading',c:bd?bd.code:'',w:bW,h:bH,q:'4 pcs (2W + 2H)'}])+
+ tbl('Glass',[{n:'Fix Glass',w:gW,h:gH,q:'1 pc'}])+
+ ri('Reinforcement',[{n:'Frame RI',c:'RI-'+fr.code,w:fW-fr.rd,h:fH-fr.rd,q:'4 pcs (2W + 2H)'}])+
+ fbox([
+  `Frame W = <span>Opening + ${c.frameAdd}</span> = ${W}+${c.frameAdd} = ${fW}`,
+  `Frame H = <span>Opening + ${c.frameAdd}</span> = ${H}+${c.frameAdd} = ${fH}`,
+  `Bead W = <span>Frame W − ${fr.b} − ${fr.b} − ${c.beadGap}</span> = ${fW}−${fr.b}−${fr.b}−${c.beadGap} = ${bW}`,
+  `Bead H = <span>Frame H − ${fr.b} − ${fr.b} − ${c.beadGap}</span> = ${fH}−${fr.b}−${fr.b}−${c.beadGap} = ${bH}`,
+  `Glass W = <span>Bead W − ${c.glassGap}</span> = ${bW}−${c.glassGap} = ${gW}`,
+  `Glass H = <span>Bead H − ${c.glassGap}</span> = ${bH}−${c.glassGap} = ${gH}`,
+  ...(S.ri?[`Frame RI = <span>Frame cut − ${fr.rd}</span> → W ${fW-fr.rd} | H ${fH-fr.rd}`]:[])])+
+ wbox([{n:'Fix Frame',c:fr.code,mm:2*fW+2*fH,kg:fr.kg},...(bd?[{n:'Beading',c:bd.code,mm:2*bW+2*bH,kg:bd.kg}]:[]),{ri:1,n:'Frame RI',c:'RI-'+fr.code,mm:2*(fW-fr.rd)+2*(fH-fr.rd),kg:fr.rkg}])+printBtn;
+}
+
+load();fillCompanies();fillSelects();calc();
+</script>
+</body>
+</html>

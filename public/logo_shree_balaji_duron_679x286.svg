@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 679 286" width="679" height="286">
+  <rect width="679" height="286" fill="#ffffff" />
+  
+  <!-- Left Symbol -->
+  <g transform="translate(18, 22)">
+    <!-- Auspicious Star Emblem -->
+    <circle cx="62" cy="28" r="14" fill="#dc2626" />
+    <polygon points="62,14 65,23 74,23 67,29 70,38 62,33 54,38 57,29 50,23 59,23" fill="#fef08a" />
+    
+    <!-- House Roof -->
+    <path d="M 12 76 L 62 44 L 112 76 L 105 82 L 62 54 L 19 82 Z" fill="#0284c7" />
+    
+    <!-- 3 UPVC Pillars -->
+    <rect x="24" y="80" width="20" height="98" fill="#0284c7" rx="3" />
+    <rect x="52" y="80" width="20" height="98" fill="#38bdf8" rx="3" />
+    <rect x="80" y="80" width="20" height="98" fill="#0284c7" rx="3" />
+    <rect x="14" y="182" width="96" height="7" fill="#0f172a" rx="2" />
+  </g>
+
+  <!-- Brand Typography -->
+  <g transform="translate(155, 15)">
+    <!-- SHREE BALAJI -->
+    <text x="0" y="68" font-family="'Arial Black', Impact, sans-serif" font-size="58" font-weight="900" fill="#b91c1c" letter-spacing="-0.5">SHREE BALAJI</text>
+    
+    <!-- — TRADERS — -->
+    <text x="4" y="98" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="800" fill="#1e293b" letter-spacing="4">— TRADERS —</text>
+    
+    <!-- DURON -->
+    <text x="2" y="168" font-family="'Arial Black', Impact, sans-serif" font-style="italic" font-size="70" font-weight="900" fill="#1d4ed8" letter-spacing="-1">DURON</text>
+    
+    <!-- PREMIUM UPVC WINDOW & DOOR -->
+    <text x="4" y="198" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="900" fill="#b91c1c" letter-spacing="2.5">PREMIUM UPVC WINDOW &amp; DOOR</text>
+    
+    <!-- MB- 9212244464 Badge -->
+    <rect x="4" y="214" width="245" height="34" rx="17" fill="#b91c1c" />
+    <text x="126" y="238" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1">MB- 9212244464</text>
+  </g>
+</svg>

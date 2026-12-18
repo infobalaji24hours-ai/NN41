@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" id="viewport-meta" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes, viewport-fit=cover" />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('upvc_mobile_scale');
+          var scale = saved ? parseFloat(saved) : 0.50;
+          var w = window.screen.width || window.innerWidth;
+          if (w <= 768 && scale < 0.95) {
+            var targetWidth = Math.max(640, Math.round(w / scale));
+            var meta = document.getElementById('viewport-meta');
+            if (meta) {
+              meta.content = 'width=' + targetWidth + ', initial-scale=' + scale + ', minimum-scale=0.25, maximum-scale=2.0, user-scalable=yes, viewport-fit=cover';
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>uPVC & Aluminium CAD Studio & Inventory Manager</title>
+    <meta name="description" content="Professional uPVC and aluminium window & door CAD designer, multi-frame 2mm coupling engine, master glass catalogue & inventory tracking, cutting lists, and BOM quotation suite." />
+    <meta property="og:title" content="uPVC & Aluminium CAD Studio & Inventory Manager" />
+    <meta property="og:description" content="Professional uPVC and aluminium window & door CAD designer, multi-frame 2mm coupling engine, master glass catalogue & inventory tracking, cutting lists, and BOM quotation suite." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="uPVC CAD" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-900 text-slate-100 font-sans antialiased overflow-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
